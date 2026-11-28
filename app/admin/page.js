@@ -899,7 +899,7 @@ export default function AdminPage() {
                             className={`form-control text-uppercase ${
                               erroresResidente.numeroCasa ? 'is-invalid' : ''
                             }`}
-                            placeholder="Ej. CASA-15"
+                            placeholder="CASA-XX"
                             value={numeroCasa}
                             onChange={(e) => {
                               setNumeroCasa(e.target.value.toUpperCase());
@@ -1183,7 +1183,7 @@ export default function AdminPage() {
                             className={`form-control text-uppercase ${
                               erroresUsuario.usrLogin ? 'is-invalid' : ''
                             }`}
-                            placeholder="Ej. TESORERO2 o SECRETARIA2"
+                            placeholder="TESORERO2 o SECRETARIA2"
                             value={usrLogin}
                             onChange={(e) => {
                               setUsrLogin(e.target.value.toUpperCase());
@@ -1736,7 +1736,7 @@ export default function AdminPage() {
                               className={`form-control form-control-sm ${
                                 erroresTarifa.nombre ? 'is-invalid' : ''
                               }`}
-                              placeholder="Ej. Comercial / Pulpería"
+                              placeholder="Comercial / Pulperia"
                               value={nuevaTarifaNombre}
                               onChange={(e) => {
                                 setNuevaTarifaNombre(e.target.value);

@@ -142,7 +142,7 @@ export default function LoginPage() {
                       style={{ width: '92px', height: '92px', objectFit: 'contain' }}
                     />
                     <h3 className="fw-bold text-dark mb-1">Iniciar Sesión</h3>
-                    <p className="text-muted small">Ingrese su código de casa o usuario</p>
+                    <p className="text-muted small">Ingrese su código de casa</p>
                   </div>
 
                   {errorMsg && (
@@ -154,7 +154,7 @@ export default function LoginPage() {
 
                   <form onSubmit={manejarLogin}>
                     <div className="mb-3">
-                      <label htmlFor="usuario" className="form-label fw-semibold">Usuario / N° de Casa</label>
+                      <label htmlFor="usuario" className="form-label fw-semibold">N° de Casa</label>
                       <div className="input-group">
                         <span className="input-group-text bg-light">
                           <i className="bi bi-person text-primary"></i>
@@ -163,7 +163,7 @@ export default function LoginPage() {
                           type="text"
                           className="form-control form-control-lg text-uppercase"
                           id="usuario"
-                          placeholder="Ej. CASA-01 o ADMIN"
+                          placeholder="CASA-XX"
                           value={usuario}
                           onChange={(e) => setUsuario(e.target.value.toUpperCase())}
                           required
