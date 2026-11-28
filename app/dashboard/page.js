@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import Highcharts from 'highcharts';
 import { supabase } from '../../lib/supabase';
 import { obtenerSesion, cerrarSesionLocal } from '../../lib/sesion';
 import RutaProtegida from '../../components/RutaProtegida';
@@ -40,7 +41,6 @@ export default function DashboardPage() {
   const chartBarrasInstance = useRef(null);
 
   const [cargando, setCargando] = useState(true);
-  const [highchartsListo, setHighchartsListo] = useState(false);
   const [rolUsuario, setRolUsuario] = useState('');
 
   const [viviendas, setViviendas] = useState([]);
@@ -57,29 +57,6 @@ export default function DashboardPage() {
     if (sesion?.rol) {
       setRolUsuario(sesion.rol);
     }
-  }, []);
-
-  // Cargar Highcharts de forma segura en el cliente
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    if (window.Highcharts) {
-      setHighchartsListo(true);
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/highcharts/11.4.8/highcharts.min.js';
-    script.async = true;
-    script.onload = () => setHighchartsListo(true);
-    script.onerror = () => {
-      const fallback = document.createElement('script');
-      fallback.src = 'https://cdn.jsdelivr.net/npm/highcharts@11.4.8/highcharts.js';
-      fallback.async = true;
-      fallback.onload = () => setHighchartsListo(true);
-      document.body.appendChild(fallback);
-    };
-    document.body.appendChild(script);
   }, []);
 
   const cargarDatosDashboard = async () => {
@@ -115,7 +92,6 @@ export default function DashboardPage() {
     cargarDatosDashboard();
   }, []);
 
-  // Métricas y consolidado por vivienda
   const resumen = useMemo(() => {
     const totalCasas = viviendas.length;
     const casasSolventes = viviendas.filter((v) => v.estado_servicio === 'Activo').length;
@@ -147,7 +123,6 @@ export default function DashboardPage() {
       .filter((f) => f.estado === 'Pendiente' || f.estado === 'Vencida')
       .reduce((acc, f) => acc + Number(f.monto || 0), 0);
 
-    // Avance por bloque / sector
     const avanceSectores = sectores.map((sec) => {
       const casasBloque = viviendas.filter((v) => v.id_sector === sec.id);
       const alDiaBloque = casasBloque.filter((v) => v.estado_servicio === 'Activo').length;
@@ -162,7 +137,6 @@ export default function DashboardPage() {
       };
     });
 
-    // Ingresos aprobados agrupados por mes (YYYY-MM)
     const mapaMeses = {};
     pagosAprobados.forEach((p) => {
       const mesClave = (p.fecha_pago || '').slice(0, 7) || 'Sin fecha';
@@ -171,7 +145,6 @@ export default function DashboardPage() {
     const mesesOrdenados = Object.keys(mapaMeses).sort();
     const montosPorMes = mesesOrdenados.map((m) => Number(mapaMeses[m].toFixed(2)));
 
-    // Detalle por vivienda para tabla
     const detalleViviendas = viviendas.map((v) => {
       const pagosCasa = pagos.filter((p) => p.id_vivienda === v.id);
       const ultimoAprobado = pagosCasa.find((p) => p.estado === 'Aprobado');
@@ -217,19 +190,20 @@ export default function DashboardPage() {
     };
   }, [viviendas, sectores, facturas, pagos, egresos]);
 
-  // Dibujar / actualizar gráficas de Highcharts
   useEffect(() => {
-    if (!highchartsListo || cargando || !window.Highcharts) return;
+    if (cargando) return;
 
     if (chartPastelInstance.current) {
       chartPastelInstance.current.destroy();
+      chartPastelInstance.current = null;
     }
     if (chartBarrasInstance.current) {
       chartBarrasInstance.current.destroy();
+      chartBarrasInstance.current = null;
     }
 
     if (graficaPastelRef.current) {
-      chartPastelInstance.current = window.Highcharts.chart(graficaPastelRef.current, {
+      chartPastelInstance.current = Highcharts.chart(graficaPastelRef.current, {
         chart: { type: 'pie' },
         title: { text: 'Estado de Pago — Residencias' },
         subtitle: { text: 'Consolidado actual en base de datos' },
@@ -237,17 +211,19 @@ export default function DashboardPage() {
         tooltip: {
           pointFormat: '{series.name}: <b>{point.y} casas ({point.percentage:.1f}%)</b>'
         },
+        plotOptions: {
+          pie: {
+            allowPointSelect: true,
+            cursor: 'pointer',
+            dataLabels: {
+              enabled: true,
+              format: '<b>{point.name}</b>: {point.percentage:.1f}%'
+            }
+          }
+        },
         series: [
           {
             name: 'Viviendas',
-            dataLabels: [
-              { format: '{point.name}', connectorColor: '#333' },
-              {
-                format: '{point.percentage:.0f}%',
-                distance: -35,
-                style: { fontSize: '0.9em', color: '#ffffff', textOutline: 'none' }
-              }
-            ],
             data: [
               { name: 'Solventes / Activas', y: resumen.casasSolventes },
               {
@@ -263,7 +239,7 @@ export default function DashboardPage() {
     }
 
     if (graficaBarrasRef.current) {
-      chartBarrasInstance.current = window.Highcharts.chart(graficaBarrasRef.current, {
+      chartBarrasInstance.current = Highcharts.chart(graficaBarrasRef.current, {
         chart: { type: 'column' },
         title: { text: 'Ingresos Aprobados por Periodo (Lempiras)' },
         subtitle: { text: 'Pagos validados en tesorería' },
@@ -290,7 +266,18 @@ export default function DashboardPage() {
         credits: { enabled: false }
       });
     }
-  }, [highchartsListo, cargando, resumen, pagos]);
+
+    return () => {
+      if (chartPastelInstance.current) {
+        chartPastelInstance.current.destroy();
+        chartPastelInstance.current = null;
+      }
+      if (chartBarrasInstance.current) {
+        chartBarrasInstance.current.destroy();
+        chartBarrasInstance.current = null;
+      }
+    };
+  }, [cargando, resumen, pagos]);
 
   const viviendasFiltradas = useMemo(() => {
     return resumen.detalleViviendas.filter((v) => {
@@ -348,12 +335,62 @@ export default function DashboardPage() {
   };
 
   const estiloCumplimientoGlobal = obtenerEstiloCumplimiento(resumen.cumplimientoPct);
+  const fechaEmisionReporte = new Date().toLocaleDateString('es-HN', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
 
   return (
     <RutaProtegida rolesPermitidos={['Administrador', 'Tesorero', 'Secretaria']}>
+      <style>{`
+        @media print {
+          @page {
+            size: letter portrait;
+            margin: 12mm;
+          }
+          body {
+            background: #ffffff !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+          .print-container {
+            max-width: 100% !important;
+            width: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+          }
+          .print-card {
+            box-shadow: none !important;
+            border: 1px solid #dee2e6 !important;
+            break-inside: avoid;
+            page-break-inside: avoid;
+          }
+          .print-kpi-row > div {
+            width: 25% !important;
+            flex: 0 0 25% !important;
+          }
+          .print-kpi-row h3 {
+            font-size: 1.15rem !important;
+          }
+          .print-table th, .print-table td {
+            padding: 4px 6px !important;
+            font-size: 11px !important;
+          }
+          .print-table tr {
+            break-inside: avoid;
+            page-break-inside: avoid;
+          }
+          .print-page-break {
+            break-before: page;
+            page-break-before: always;
+          }
+        }
+      `}</style>
+
       <div className="bg-light min-vh-100">
-        {/* Barra Superior */}
-        <nav className="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+        {/* Barra Superior (Oculta al imprimir) */}
+        <nav className="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm d-print-none">
           <div className="container">
             <a className="navbar-brand fw-bold d-flex align-items-center" href="/dashboard">
               <i className="bi bi-file-earmark-bar-graph-fill me-2"></i>
@@ -406,8 +443,33 @@ export default function DashboardPage() {
           </div>
         </nav>
 
-        <div className="container py-4 py-md-5">
-          {/* Encabezado y Acciones */}
+        <div className="container py-4 py-md-5 print-container">
+          {/* Encabezado Formal Exclusivo para PDF / Impresión */}
+          <div className="d-none d-print-block border-bottom border-2 border-primary pb-3 mb-4">
+            <div className="d-flex justify-content-between align-items-center">
+              <div className="d-flex align-items-center gap-3">
+                <img
+                  src="/img/logo-aquacontrol.png"
+                  alt="Logo AquaControl"
+                  style={{ width: '56px', height: '56px', objectFit: 'contain' }}
+                />
+                <div>
+                  <h4 className="fw-bold text-dark mb-0">
+                    JUNTA ADMINISTRADORA DE AGUA POTABLE — VSM
+                  </h4>
+                  <p className="text-muted small mb-0">
+                    Colonia Villa Santa Martha • Sistema AquaControl VSM
+                  </p>
+                </div>
+              </div>
+              <div className="text-end small">
+                <span className="badge bg-primary mb-1">INFORME OFICIAL DE AUDITORÍA</span>
+                <div className="text-muted">Emitido: {fechaEmisionReporte}</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Encabezado y Acciones de Pantalla */}
           <div className="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
             <div>
               <h2 className="fw-bold text-dark mb-1">Informe Ejecutivo y Estadístico</h2>
@@ -415,7 +477,7 @@ export default function DashboardPage() {
                 Consolidado general y auditado de las viviendas para actas y asamblea comunitaria
               </p>
             </div>
-            <div className="d-flex gap-2">
+            <div className="d-flex gap-2 d-print-none">
               <button className="btn btn-success fw-semibold shadow-sm" onClick={exportarCSV}>
                 <i className="bi bi-file-earmark-excel-fill me-2"></i>Exportar CSV / Excel
               </button>
@@ -436,9 +498,9 @@ export default function DashboardPage() {
           ) : (
             <>
               {/* 4 Tarjetas de Indicadores */}
-              <div className="row g-3 mb-4">
+              <div className="row g-3 mb-4 print-kpi-row">
                 <div className="col-sm-6 col-lg-3">
-                  <div className="card border-0 shadow-sm rounded-4 h-100">
+                  <div className="card border-0 shadow-sm rounded-4 h-100 print-card">
                     <div className="card-body">
                       <div className="d-flex justify-content-between align-items-center">
                         <div>
@@ -447,12 +509,12 @@ export default function DashboardPage() {
                             {resumen.totalCasas} Casas
                           </h3>
                         </div>
-                        <div className="bg-primary bg-opacity-10 p-3 rounded-circle text-primary">
+                        <div className="bg-primary bg-opacity-10 p-3 rounded-circle text-primary d-print-none">
                           <i className="bi bi-houses-fill fs-4"></i>
                         </div>
                       </div>
                       <small className="text-muted d-block mt-2">
-                        Meta mensual estimada: L{' '}
+                        Meta mensual: L{' '}
                         {resumen.metaMensual.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                       </small>
                     </div>
@@ -460,7 +522,7 @@ export default function DashboardPage() {
                 </div>
 
                 <div className="col-sm-6 col-lg-3">
-                  <div className="card border-0 shadow-sm rounded-4 h-100">
+                  <div className="card border-0 shadow-sm rounded-4 h-100 print-card">
                     <div className="card-body">
                       <div className="d-flex justify-content-between align-items-center">
                         <div>
@@ -471,19 +533,19 @@ export default function DashboardPage() {
                             {resumen.cumplimientoPct}%
                           </h3>
                         </div>
-                        <div className="bg-success bg-opacity-10 p-3 rounded-circle text-success">
+                        <div className="bg-success bg-opacity-10 p-3 rounded-circle text-success d-print-none">
                           <i className="bi bi-graph-up-arrow fs-4"></i>
                         </div>
                       </div>
                       <small className="text-muted d-block mt-2">
-                        {resumen.casasSolventes} viviendas activas/solventes
+                        {resumen.casasSolventes} viviendas al día
                       </small>
                     </div>
                   </div>
                 </div>
 
                 <div className="col-sm-6 col-lg-3">
-                  <div className="card border-0 shadow-sm rounded-4 h-100">
+                  <div className="card border-0 shadow-sm rounded-4 h-100 print-card">
                     <div className="card-body">
                       <div className="d-flex justify-content-between align-items-center">
                         <div>
@@ -495,7 +557,7 @@ export default function DashboardPage() {
                             })}
                           </h3>
                         </div>
-                        <div className="bg-info bg-opacity-10 p-3 rounded-circle text-info">
+                        <div className="bg-info bg-opacity-10 p-3 rounded-circle text-info d-print-none">
                           <i className="bi bi-cash-stack fs-4"></i>
                         </div>
                       </div>
@@ -507,7 +569,7 @@ export default function DashboardPage() {
                 </div>
 
                 <div className="col-sm-6 col-lg-3">
-                  <div className="card border-0 shadow-sm rounded-4 h-100">
+                  <div className="card border-0 shadow-sm rounded-4 h-100 print-card">
                     <div className="card-body">
                       <div className="d-flex justify-content-between align-items-center">
                         <div>
@@ -519,7 +581,7 @@ export default function DashboardPage() {
                             })}
                           </h3>
                         </div>
-                        <div className="bg-danger bg-opacity-10 p-3 rounded-circle text-danger">
+                        <div className="bg-danger bg-opacity-10 p-3 rounded-circle text-danger d-print-none">
                           <i className="bi bi-exclamation-triangle-fill fs-4"></i>
                         </div>
                       </div>
@@ -531,8 +593,8 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              {/* 2 Gráficas con Highcharts */}
-              <div className="row g-4 mb-4">
+              {/* 2 Gráficas con Highcharts (Ocultas en impresión para evitar cortes en blanco; se muestran en pantalla) */}
+              <div className="row g-4 mb-4 d-print-none">
                 <div className="col-lg-6">
                   <div className="card border-0 shadow-lg rounded-4 h-100">
                     <div className="card-header bg-primary text-white py-3 rounded-top-4">
@@ -572,7 +634,7 @@ export default function DashboardPage() {
               {/* Cumplimiento por Bloque y Resumen Contable */}
               <div className="row g-4 mb-4">
                 <div className="col-lg-7">
-                  <div className="card border-0 shadow-sm rounded-4 h-100">
+                  <div className="card border-0 shadow-sm rounded-4 h-100 print-card">
                     <div className="card-header bg-white py-3">
                       <h5 className="mb-0 fw-bold text-dark">
                         <i className="bi bi-layers-fill text-primary me-2"></i>
@@ -584,7 +646,7 @@ export default function DashboardPage() {
                         const estilo = obtenerEstiloCumplimiento(sec.pct);
 
                         return (
-                          <div key={sec.id} className="mb-4 last:mb-0">
+                          <div key={sec.id} className="mb-3">
                             <div className="d-flex justify-content-between mb-1">
                               <span className="fw-semibold">{sec.nombre}</span>
                               <span className={`fw-bold ${estilo.textoClass}`}>
@@ -610,7 +672,7 @@ export default function DashboardPage() {
                 </div>
 
                 <div className="col-lg-5">
-                  <div className="card border-0 shadow-sm rounded-4 h-100 bg-white">
+                  <div className="card border-0 shadow-sm rounded-4 h-100 bg-white print-card">
                     <div className="card-body p-4 d-flex flex-column justify-content-between">
                       <div>
                         <span className="badge bg-info text-dark mb-2">AUDITORÍA DE CAJA</span>
@@ -642,7 +704,7 @@ export default function DashboardPage() {
                           </li>
                         </ul>
                       </div>
-                      <div className="alert alert-light border text-dark mb-0 mt-3 py-2 small">
+                      <div className="alert alert-light border text-dark mb-0 mt-3 py-2 small d-print-none">
                         <i className="bi bi-lock-fill text-primary me-1"></i> Vista de consulta y
                         reportes para Junta Directiva y Secretaría.
                       </div>
@@ -652,7 +714,7 @@ export default function DashboardPage() {
               </div>
 
               {/* Tabla Consolidada de Viviendas */}
-              <div className="card border-0 shadow-lg rounded-4">
+              <div className="card border-0 shadow-lg rounded-4 print-card print-page-break">
                 <div className="card-header bg-white py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2 rounded-top-4">
                   <div>
                     <h5 className="mb-0 fw-bold text-dark">
@@ -660,16 +722,16 @@ export default function DashboardPage() {
                       Reporte Detallado de Estado por Vivienda
                     </h5>
                     <small className="text-muted">
-                      Listado de seguimiento y gestión de recordatorios vía WhatsApp
+                      Listado consolidado de solvencia y saldos por vivienda
                     </small>
                   </div>
                   <span className="badge bg-primary fs-6">
-                    Mostrando: {viviendasFiltradas.length}
+                    Total listado: {viviendasFiltradas.length}
                   </span>
                 </div>
 
                 <div className="card-body p-4">
-                  <div className="row g-2 mb-3">
+                  <div className="row g-2 mb-3 d-print-none">
                     <div className="col-md-6">
                       <input
                         type="text"
@@ -694,7 +756,7 @@ export default function DashboardPage() {
                   </div>
 
                   <div className="table-responsive">
-                    <table className="table table-striped table-hover align-middle w-100">
+                    <table className="table table-striped table-hover align-middle w-100 print-table">
                       <thead className="table-dark">
                         <tr>
                           <th>Casa</th>
@@ -703,7 +765,7 @@ export default function DashboardPage() {
                           <th>Último Pago</th>
                           <th>Estado</th>
                           <th>Saldo Pendiente</th>
-                          <th className="text-center">Recordatorio</th>
+                          <th className="text-center d-print-none">Recordatorio</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -748,7 +810,7 @@ export default function DashboardPage() {
                                   </small>
                                 )}
                               </td>
-                              <td className="text-center">
+                              <td className="text-center d-print-none">
                                 {v.saldoPendiente > 0 && telLimpio ? (
                                   <a
                                     href={`https://wa.me/504${telLimpio}?text=${mensajeWa}`}
@@ -769,6 +831,27 @@ export default function DashboardPage() {
                         })}
                       </tbody>
                     </table>
+                  </div>
+
+                  {/* Pie de Firmas Exclusivo para Impresión / PDF */}
+                  <div className="d-none d-print-block mt-5 pt-4">
+                    <div className="row text-center pt-4">
+                      <div className="col-4">
+                        <div className="border-top border-dark mx-3 pt-1 small fw-semibold">
+                          Tesorería Junta de Agua
+                        </div>
+                      </div>
+                      <div className="col-4">
+                        <div className="border-top border-dark mx-3 pt-1 small fw-semibold">
+                          Presidencia Junta de Agua
+                        </div>
+                      </div>
+                      <div className="col-4">
+                        <div className="border-top border-dark mx-3 pt-1 small fw-semibold">
+                          Secretaría / Auditoría
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
