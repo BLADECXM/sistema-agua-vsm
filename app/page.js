@@ -69,7 +69,16 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="bg-light d-flex align-items-center min-vh-100">
+    <div
+      className="d-flex align-items-center min-vh-100"
+      style={{
+        backgroundImage:
+          "linear-gradient(rgba(13, 37, 63, 0.82), rgba(10, 25, 47, 0.92)), url('/img/water-background.jpg')",
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundAttachment: 'fixed'
+      }}
+    >
       <div className="container py-5">
         <div className="row justify-content-center">
           <div className="col-12 col-lg-10">
@@ -82,28 +91,58 @@ export default function LoginPage() {
                     <span className="badge bg-white text-primary fw-bold px-3 py-2 rounded-pill mb-3">
                       <i className="bi bi-droplet-fill me-1"></i> AquaControl Residencial
                     </span>
-                    <h2 className="fw-bold mb-3 text-center">Sistema de Servicio de Agua Potable</h2>
-                    <h2 className="fw-bold mb-3 text-center">Col. Villa Santa Martha</h2>
+                    <h2 className="fw-bold mb-2 text-center">Sistema de Servicio de Agua Potable</h2>
+                    <h4 className="fw-semibold mb-3 text-center text-white-50">Col. Villa Santa Martha</h4>
                   </div>
 
-                  <div className="bg-white bg-opacity-10 rounded-4 p-4 text-center border border-white border-opacity-25 my-3">
-                    <i className="bi bi-shield-check fs-1 d-block mb-2"></i>
+                  {/* Tarjetas visuales de la comunidad y pagos */}
+                  <div className="row g-3 my-2">
+                    <div className="col-6">
+                      <div className="bg-white bg-opacity-10 rounded-3 p-2 border border-white border-opacity-25 h-100 text-center">
+                        <img
+                          src="/img/residential-houses.jpg"
+                          alt="Comunidad Villa Santa Martha"
+                          className="w-100 rounded-2 mb-2"
+                          style={{ height: '95px', objectFit: 'cover' }}
+                        />
+                        <small className="fw-semibold d-block">Control Residencial</small>
+                      </div>
+                    </div>
+                    <div className="col-6">
+                      <div className="bg-white bg-opacity-10 rounded-3 p-2 border border-white border-opacity-25 h-100 text-center">
+                        <img
+                          src="/img/mobile-payment.jpg"
+                          alt="Reportes y Pagos Digitales"
+                          className="w-100 rounded-2 mb-2"
+                          style={{ height: '95px', objectFit: 'cover' }}
+                        />
+                        <small className="fw-semibold d-block">Pagos y Recibos</small>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-white bg-opacity-10 rounded-4 p-3 text-center border border-white border-opacity-25 my-2">
+                    <i className="bi bi-shield-check fs-4 me-2 align-middle"></i>
                     <small>Acceso protegido con autenticación encriptada.</small>
                   </div>
 
                   <div className="d-flex justify-content-between text-white-50 small pt-3 border-top border-white border-opacity-25">
-                    <span><i className="bi bi-lock-fill me-1"></i>Sesion Segura</span>
+                    <span><i className="bi bi-lock-fill me-1"></i>Sesión Segura</span>
+                    <span>Junta de Agua VSM</span>
                   </div>
                 </div>
 
                 {/* Columna Derecha: Formulario */}
                 <div className="col-lg-6 bg-white p-4 p-md-5 d-flex flex-column justify-content-center">
                   <div className="text-center mb-4">
-                    <div className="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle mb-2" style={{ width: '64px', height: '64px' }}>
-                      <i className="bi bi-droplet-half fs-2"></i>
-                    </div>
+                    <img
+                      src="/img/logo-aquacontrol.png"
+                      alt="Logo AquaControl"
+                      className="mb-2"
+                      style={{ width: '92px', height: '92px', objectFit: 'contain' }}
+                    />
                     <h3 className="fw-bold text-dark mb-1">Iniciar Sesión</h3>
-                    <p className="text-muted small">Ingrese su codigo de casa o usuario</p>
+                    <p className="text-muted small">Ingrese su código de casa o usuario</p>
                   </div>
 
                   {errorMsg && (

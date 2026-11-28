@@ -1,12 +1,18 @@
 export const metadata = {
-  title: 'AquaControl VSM - Sistema de Pagos de Agua',
+  title: 'AquaControl VSM | Sistema de Pagos de Agua',
   description: 'Control y gestion de pagos de agua potable residencial',
+  icons: {
+    icon: '/img/logo-aquacontrol.png',
+    shortcut: '/img/logo-aquacontrol.png',
+    apple: '/img/logo-aquacontrol.png',
+  },
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="es">
       <head>
+        <link rel="icon" href="/img/logo-aquacontrol.png" type="image/png" />
         <link
           href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet"
