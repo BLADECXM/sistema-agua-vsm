@@ -35,8 +35,8 @@ const obtenerEstiloCumplimiento = (porcentaje) => {
 
 export default function DashboardPage() {
   const router = useRouter();
-  const graficaPastelRef = useRef(null);
-  const graficaBarrasRef = useRef(null);
+  const [contenedorPastel, setContenedorPastel] = useState(null);
+  const [contenedorBarras, setContenedorBarras] = useState(null);
   const chartPastelInstance = useRef(null);
   const chartBarrasInstance = useRef(null);
 
@@ -190,8 +190,9 @@ export default function DashboardPage() {
     };
   }, [viviendas, sectores, facturas, pagos, egresos]);
 
+  // Dibujar / actualizar gráficas apenas existan los contenedores en el DOM
   useEffect(() => {
-    if (cargando) return;
+    if (cargando || !contenedorPastel || !contenedorBarras) return;
 
     if (chartPastelInstance.current) {
       chartPastelInstance.current.destroy();
@@ -202,70 +203,66 @@ export default function DashboardPage() {
       chartBarrasInstance.current = null;
     }
 
-    if (graficaPastelRef.current) {
-      chartPastelInstance.current = Highcharts.chart(graficaPastelRef.current, {
-        chart: { type: 'pie' },
-        title: { text: 'Estado de Pago — Residencias' },
-        subtitle: { text: 'Consolidado actual en base de datos' },
-        colors: ['#198754', '#ffc107', '#dc3545'],
-        tooltip: {
-          pointFormat: '{series.name}: <b>{point.y} casas ({point.percentage:.1f}%)</b>'
-        },
-        plotOptions: {
-          pie: {
-            allowPointSelect: true,
-            cursor: 'pointer',
-            dataLabels: {
-              enabled: true,
-              format: '<b>{point.name}</b>: {point.percentage:.1f}%'
-            }
+    chartPastelInstance.current = Highcharts.chart(contenedorPastel, {
+      chart: { type: 'pie' },
+      title: { text: 'Estado de Pago — Residencias' },
+      subtitle: { text: 'Consolidado actual en base de datos' },
+      colors: ['#198754', '#ffc107', '#dc3545'],
+      tooltip: {
+        pointFormat: '{series.name}: <b>{point.y} casas ({point.percentage:.1f}%)</b>'
+      },
+      plotOptions: {
+        pie: {
+          allowPointSelect: true,
+          cursor: 'pointer',
+          dataLabels: {
+            enabled: true,
+            format: '<b>{point.name}</b>: {point.percentage:.1f}%'
           }
-        },
-        series: [
-          {
-            name: 'Viviendas',
-            data: [
-              { name: 'Solventes / Activas', y: resumen.casasSolventes },
-              {
-                name: 'Con Pagos en Revisión',
-                y: pagos.filter((p) => p.estado === 'En Revisión').length
-              },
-              { name: 'En Mora', y: resumen.casasMora }
-            ]
-          }
-        ],
-        credits: { enabled: false }
-      });
-    }
+        }
+      },
+      series: [
+        {
+          name: 'Viviendas',
+          data: [
+            { name: 'Solventes / Activas', y: resumen.casasSolventes },
+            {
+              name: 'Con Pagos en Revisión',
+              y: pagos.filter((p) => p.estado === 'En Revisión').length
+            },
+            { name: 'En Mora', y: resumen.casasMora }
+          ]
+        }
+      ],
+      credits: { enabled: false }
+    });
 
-    if (graficaBarrasRef.current) {
-      chartBarrasInstance.current = Highcharts.chart(graficaBarrasRef.current, {
-        chart: { type: 'column' },
-        title: { text: 'Ingresos Aprobados por Periodo (Lempiras)' },
-        subtitle: { text: 'Pagos validados en tesorería' },
-        xAxis: {
-          categories:
-            resumen.mesesOrdenados.length > 0 ? resumen.mesesOrdenados : ['Sin datos'],
-          crosshair: true
-        },
-        yAxis: {
-          min: 0,
-          title: { text: 'Monto Validado (Lps)' }
-        },
-        tooltip: {
-          valuePrefix: 'L ',
-          valueDecimals: 2
-        },
-        colors: ['#0d6efd'],
-        series: [
-          {
-            name: 'Pagos Aprobados',
-            data: resumen.montosPorMes.length > 0 ? resumen.montosPorMes : [0]
-          }
-        ],
-        credits: { enabled: false }
-      });
-    }
+    chartBarrasInstance.current = Highcharts.chart(contenedorBarras, {
+      chart: { type: 'column' },
+      title: { text: 'Ingresos Aprobados por Periodo (Lempiras)' },
+      subtitle: { text: 'Pagos validados en tesorería' },
+      xAxis: {
+        categories:
+          resumen.mesesOrdenados.length > 0 ? resumen.mesesOrdenados : ['Sin datos'],
+        crosshair: true
+      },
+      yAxis: {
+        min: 0,
+        title: { text: 'Monto Validado (Lps)' }
+      },
+      tooltip: {
+        valuePrefix: 'L ',
+        valueDecimals: 2
+      },
+      colors: ['#0d6efd'],
+      series: [
+        {
+          name: 'Pagos Aprobados',
+          data: resumen.montosPorMes.length > 0 ? resumen.montosPorMes : [0]
+        }
+      ],
+      credits: { enabled: false }
+    });
 
     return () => {
       if (chartPastelInstance.current) {
@@ -277,7 +274,7 @@ export default function DashboardPage() {
         chartBarrasInstance.current = null;
       }
     };
-  }, [cargando, resumen, pagos]);
+  }, [cargando, resumen, pagos, contenedorPastel, contenedorBarras]);
 
   const viviendasFiltradas = useMemo(() => {
     return resumen.detalleViviendas.filter((v) => {
@@ -392,9 +389,13 @@ export default function DashboardPage() {
         {/* Barra Superior (Oculta al imprimir) */}
         <nav className="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm d-print-none">
           <div className="container">
-            <a className="navbar-brand fw-bold d-flex align-items-center" href="/dashboard">
-              <i className="bi bi-file-earmark-bar-graph-fill me-2"></i>
-              AquaControl | Reportes
+            <a className="navbar-brand fw-bold d-flex align-items-center gap-2" href="/dashboard">
+              <img
+                src="/img/logo-aquacontrol.png"
+                alt="AquaControl"
+                style={{ width: '28px', height: '28px', objectFit: 'contain' }}
+              />
+              <span>AquaControl | Reportes</span>
             </a>
 
             <button
@@ -593,7 +594,7 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              {/* 2 Gráficas con Highcharts (Ocultas en impresión para evitar cortes en blanco; se muestran en pantalla) */}
+              {/* 2 Gráficas con Highcharts */}
               <div className="row g-4 mb-4 d-print-none">
                 <div className="col-lg-6">
                   <div className="card border-0 shadow-lg rounded-4 h-100">
@@ -604,7 +605,7 @@ export default function DashboardPage() {
                     </div>
                     <div className="card-body p-4 d-flex align-items-center justify-content-center">
                       <div
-                        ref={graficaPastelRef}
+                        ref={setContenedorPastel}
                         className="w-100"
                         style={{ minHeight: '340px' }}
                       ></div>
@@ -622,7 +623,7 @@ export default function DashboardPage() {
                     </div>
                     <div className="card-body p-4 d-flex align-items-center justify-content-center">
                       <div
-                        ref={graficaBarrasRef}
+                        ref={setContenedorBarras}
                         className="w-100"
                         style={{ minHeight: '340px' }}
                       ></div>

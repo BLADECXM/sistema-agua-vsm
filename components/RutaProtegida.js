@@ -10,6 +10,8 @@ export default function RutaProtegida({ children, rolesPermitidos = [] }) {
   const [autorizado, setAutorizado] = useState(false);
   const [sinAcceso, setSinAcceso] = useState(false);
 
+  const rolesKey = rolesPermitidos.join(',');
+
   useEffect(() => {
     let activo = true;
     let timer = null;
@@ -36,8 +38,9 @@ export default function RutaProtegida({ children, rolesPermitidos = [] }) {
         return;
       }
 
+      const listaRoles = rolesKey ? rolesKey.split(',') : [];
       const rolReal = perfilActual.roles?.nombre || sesion.rol;
-      if (rolesPermitidos.length > 0 && !rolesPermitidos.includes(rolReal)) {
+      if (listaRoles.length > 0 && !listaRoles.includes(rolReal)) {
         setSinAcceso(true);
         timer = setTimeout(() => {
           if (activo) router.replace('/');
@@ -54,7 +57,7 @@ export default function RutaProtegida({ children, rolesPermitidos = [] }) {
       activo = false;
       if (timer) clearTimeout(timer);
     };
-  }, [router, rolesPermitidos]);
+  }, [router, rolesKey]);
 
   if (sinAcceso) {
     return (
