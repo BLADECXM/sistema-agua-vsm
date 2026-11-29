@@ -127,8 +127,7 @@ export default function LoginPage() {
                   </div>
 
                   <div className="d-flex justify-content-between text-white-50 small pt-3 border-top border-white border-opacity-25">
-                    <span><i className="bi bi-lock-fill me-1"></i>Sesión Segura</span>
-                    <span>Junta de Agua VSM</span>
+                    <span><i className="bi bi-lock-fill me-1"></i>Sesion Segura</span>
                   </div>
                 </div>
 
