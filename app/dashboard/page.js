@@ -386,7 +386,7 @@ export default function DashboardPage() {
       `}</style>
 
       <div className="bg-light min-vh-100">
-        {/* Barra Superior (Oculta al imprimir) */}
+        {/* Barra Superior */}
         <nav className="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm d-print-none">
           <div className="container">
             <a className="navbar-brand fw-bold d-flex align-items-center gap-2" href="/dashboard">
@@ -420,7 +420,7 @@ export default function DashboardPage() {
                       onClick={() => router.push('/tesoreria')}
                       className="btn btn-outline-light btn-sm"
                     >
-                      <i className="bi bi-cash-coin me-1"></i>Ir a Tesorería
+                      <i className="bi bi-cash-coin me-1"></i>Ir a Tesoreria
                     </button>
                   </li>
                 )}
@@ -430,7 +430,7 @@ export default function DashboardPage() {
                       onClick={() => router.push('/admin')}
                       className="btn btn-outline-light btn-sm"
                     >
-                      <i className="bi bi-shield-check me-1"></i>Ir a Administración
+                      <i className="bi bi-shield-check me-1"></i>Ir a Administracion
                     </button>
                   </li>
                 )}
@@ -459,12 +459,12 @@ export default function DashboardPage() {
                     JUNTA ADMINISTRADORA DE AGUA POTABLE — VSM
                   </h4>
                   <p className="text-muted small mb-0">
-                    Colonia Villa Santa Martha • Sistema AquaControl VSM
+                    Colonia Villa Santa Martha ! Sistema AquaControl VSM
                   </p>
                 </div>
               </div>
               <div className="text-end small">
-                <span className="badge bg-primary mb-1">INFORME OFICIAL DE AUDITORÍA</span>
+                <span className="badge bg-primary mb-1">INFORME OFICIAL DE AUDITORIA</span>
                 <div className="text-muted">Emitido: {fechaEmisionReporte}</div>
               </div>
             </div>
@@ -498,7 +498,7 @@ export default function DashboardPage() {
             </div>
           ) : (
             <>
-              {/* 4 Tarjetas de Indicadores */}
+              {/* Tarjetas de Indicadores */}
               <div className="row g-3 mb-4 print-kpi-row">
                 <div className="col-sm-6 col-lg-3">
                   <div className="card border-0 shadow-sm rounded-4 h-100 print-card">
@@ -594,7 +594,7 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              {/* 2 Gráficas con Highcharts */}
+              {/* Gráficas con Highcharts */}
               <div className="row g-4 mb-4 d-print-none">
                 <div className="col-lg-6">
                   <div className="card border-0 shadow-lg rounded-4 h-100">

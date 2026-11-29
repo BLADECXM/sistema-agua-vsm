@@ -557,7 +557,7 @@ export default function ResidentePage() {
                     <div className="card-header bg-dark text-white py-3 px-4 rounded-top-4">
                       <h5 className="mb-0 fw-bold">
                         <i className="bi bi-cloud-upload-fill text-info me-2"></i>
-                        Reportar Pago o Comprobante
+                        Subir Pago o Comprobante
                       </h5>
                     </div>
 
@@ -568,7 +568,7 @@ export default function ResidentePage() {
 
                       <div className="mb-3">
                         <label className="form-label small fw-semibold">
-                          Factura / Periodo a Cancelar (Opcional)
+                          Factura / Periodo a Cancelar
                         </label>
                         <select
                           className="form-select"
@@ -613,7 +613,6 @@ export default function ResidentePage() {
                           <input
                             type="text"
                             className={`form-control ${erroresPago.referencia ? 'is-invalid' : ''}`}
-                            placeholder="Ej. TRF-98412"
                             value={referencia}
                             onChange={(e) => {
                               setReferencia(e.target.value);
@@ -833,7 +832,7 @@ export default function ResidentePage() {
                             {pagosFiltrados.length === 0 ? (
                               <tr>
                                 <td colSpan="5" className="text-center py-4 text-muted">
-                                  No hay pagos registrados con este filtro.
+                                  No hay pagos registrados.
                                 </td>
                               </tr>
                             ) : (

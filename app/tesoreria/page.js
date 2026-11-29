@@ -395,7 +395,7 @@ export default function TesoreriaPage() {
     }
   };
 
-  // --- EGRESOS OPERATIVOS ---
+  // --- Gastos Operativo ---
   const crearEgresoTesoreria = async (e) => {
     e.preventDefault();
     const errs = {};
@@ -522,7 +522,7 @@ export default function TesoreriaPage() {
             <div className="col-sm-6 col-lg-3">
               <div className="card border-0 shadow-sm rounded-4 h-100 border-start border-4 border-success">
                 <div className="card-body">
-                  <small className="text-muted text-uppercase fw-bold">Recaudado Aprobado</small>
+                  <small className="text-muted text-uppercase fw-bold">Aprobado</small>
                   <h3 className="mb-0 fw-bold text-success mt-1">
                     L {kpis.recaudado.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                   </h3>
@@ -537,7 +537,7 @@ export default function TesoreriaPage() {
             <div className="col-sm-6 col-lg-3">
               <div className="card border-0 shadow-sm rounded-4 h-100 border-start border-4 border-warning">
                 <div className="card-body">
-                  <small className="text-muted text-uppercase fw-bold">Por Validar</small>
+                  <small className="text-muted text-uppercase fw-bold">Pendiente Validar</small>
                   <h3 className="mb-0 fw-bold text-warning mt-1">
                     L {kpis.montoPorValidar.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                   </h3>
@@ -552,7 +552,7 @@ export default function TesoreriaPage() {
             <div className="col-sm-6 col-lg-3">
               <div className="card border-0 shadow-sm rounded-4 h-100 border-start border-4 border-danger">
                 <div className="card-body">
-                  <small className="text-muted text-uppercase fw-bold">Cartera en Mora</small>
+                  <small className="text-muted text-uppercase fw-bold">En Mora</small>
                   <h3 className="mb-0 fw-bold text-danger mt-1">
                     L {kpis.carteraMora.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                   </h3>
@@ -567,7 +567,7 @@ export default function TesoreriaPage() {
             <div className="col-sm-6 col-lg-3">
               <div className="card border-0 shadow-sm rounded-4 h-100 border-start border-4 border-info">
                 <div className="card-body">
-                  <small className="text-muted text-uppercase fw-bold">Egresos Operativos</small>
+                  <small className="text-muted text-uppercase fw-bold">Gastos Operativos</small>
                   <h3 className="mb-0 fw-bold text-dark mt-1">
                     L {kpis.totalEgresos.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                   </h3>
@@ -1563,7 +1563,6 @@ export default function TesoreriaPage() {
                       <input
                         type="text"
                         className="form-control"
-                        placeholder="Detalle de entrega en ventanilla..."
                         value={observacionEfectivo}
                         onChange={(e) => setObservacionEfectivo(e.target.value)}
                       />
